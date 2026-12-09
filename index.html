@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="fa"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>ANATOMIA CARDIO AI | Validation Studio V8</title>
+<style>
+:root{--bg:#081525;--panel:#10243a;--line:#29445f;--txt:#edf5ff;--muted:#9bb0c8;--teal:#57d4c7;--red:#ff7d85;--amber:#f4c46c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1a3b5c 0,#081525 55%);color:var(--txt);font-family:Tahoma,Arial,sans-serif}
+header{padding:23px max(20px,calc((100% - 900px)/2));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-size:23px;font-weight:800}.brand span{color:var(--teal)}.sub{font-size:11px;color:var(--muted);margin-top:7px}.badge{font-size:11px;color:var(--teal);border:1px solid #347a7c;border-radius:20px;padding:8px 12px}
+main{max-width:900px;margin:20px auto;padding:0 18px 30px}.card{background:linear-gradient(145deg,#112943,#0c1e32);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 14px 36px #0003}
+h1{font-size:19px;margin:0 0 8px}.intro{font-size:12px;color:var(--muted);line-height:2;margin:0 0 18px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{background:#0a1a2b;border:1px solid #203b55;border-radius:12px;padding:14px}
+label{font-size:12px;color:#d4e2f1;display:block;margin-bottom:9px}.range{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-bottom:8px}.range b{color:var(--teal)}
+input{width:100%;padding:12px;background:#071525;border:1px solid #304d68;border-radius:9px;color:white;font-size:14px;outline:none}
+input:focus{border-color:var(--teal)}input.bad{border-color:var(--amber);background:#302817}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}button{border:1px solid #355875;background:#173650;color:white;padding:11px 16px;border-radius:10px;cursor:pointer;font-weight:700}button.primary{background:linear-gradient(90deg,#168d92,#347dc2);border:0}button:hover{filter:brightness(1.12)}
+.alert{display:none;margin-top:13px;background:#392d19;border:1px solid #725a2e;color:#ffe0a2;border-radius:10px;padding:11px;font-size:11px;line-height:1.9}.alert.show{display:block}
+.result{display:none;margin-top:18px;background:#091a2b;border:1px solid var(--line);border-radius:14px;padding:18px}.result.show{display:block}.resulttop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.muted{font-size:11px;color:var(--muted)}.classification{font-size:21px;font-weight:800;margin-top:7px}.prob{font-size:28px;font-weight:800;color:var(--teal)}
+.track{height:10px;background:#20354b;border-radius:20px;overflow:hidden;margin-top:13px}.track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#55d2c4,#f2c56c,#ff727c)}
+.note{font-size:11px;line-height:2;color:var(--muted);margin-top:12px}
+footer{max-width:900px;margin:0 auto 25px;padding:0 18px}footer div{background:#2c201e;border:1px solid #70443e;border-radius:13px;padding:14px;color:#ffd6cf;font-size:11px;line-height:2}
+@media(max-width:600px){.fields{grid-template-columns:1fr}header{padding:18px}}
+
+.ecg-hero{max-width:900px;margin:22px auto 0;padding:0 18px}
+.ecg-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.ecg-kicker{font-size:9px;letter-spacing:1.7px;color:#65d9cb;font-weight:700}
+.ecg-title{font-size:15px;font-weight:800;margin-top:5px;color:#edf7ff}
+.ecg-caption{font-size:10px;color:#9bb0c8;margin-top:4px}
+.ecg-badge{font-size:10px;color:#8ce5d8;border:1px solid #286c70;border-radius:20px;padding:8px 11px;background:#0b2835}
+.pulse-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#66e5c7;margin-left:6px;box-shadow:0 0 10px #66e5c7;animation:pulse 1.2s infinite}
+.ecg-screen{height:178px;position:relative;overflow:hidden;border:1px solid #27516a;border-radius:14px;background:linear-gradient(180deg,#071b2a,#081b2a);box-shadow:inset 0 0 35px #0c8e8a12}
+.ecg-grid{position:absolute;inset:0;background-image:linear-gradient(#1c555344 1px,transparent 1px),linear-gradient(90deg,#1c555344 1px,transparent 1px),linear-gradient(#1c555322 1px,transparent 1px),linear-gradient(90deg,#1c555322 1px,transparent 1px);background-size:50px 38px,50px 38px,10px 7.6px,10px 7.6px}
+.ecg-svg{position:absolute;inset:0;width:100%;height:100%}
+.ecg-trace-shadow{fill:none;stroke:#4ce0c3;stroke-width:7;opacity:.13;filter:url(#glow)}
+.ecg-trace{fill:none;stroke:url(#traceGrad);stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round;filter:url(#glow);stroke-dasharray:none;stroke-dashoffset:0;transition:d .35s ease}
+.ecg-labels{fill:#9cebdc;font: bold 15px Tahoma;opacity:.9}
+.ecg-scan{stroke:#b8fff0;stroke-width:1.2;opacity:.5;filter:url(#glow);animation:scan 4s linear infinite}
+.ecg-axis{position:absolute;bottom:7px;right:12px;left:12px;display:flex;justify-content:space-between;gap:8px;color:#8ba9bd;font-size:9px;pointer-events:none}
+.ecg-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#839cb3;font-size:9px;margin:8px 2px 0}
+@keyframes traceFlow{0%{stroke-dashoffset:0}100%{stroke-dashoffset:-2400}}
+@keyframes scan{0%{transform:translateX(0)}100%{transform:translateX(1200px)}}
+@keyframes pulse{0%,100%{opacity:.55;transform:scale(.85)}50%{opacity:1;transform:scale(1.2)}}
+@media(max-width:600px){.ecg-axis{font-size:7px}.ecg-screen{height:150px}.ecg-foot{line-height:1.8}}
+
+</style><style>.v8-validation-note{margin:10px 0 16px;padding:12px 14px;border:1px solid rgba(34,197,94,.35);border-radius:12px;background:rgba(34,197,94,.07);color:inherit;font-size:.92rem;line-height:1.8}</style><style>.static-setting{padding:10px 12px;border:1px solid var(--border,rgba(128,128,128,.25));border-radius:10px;font-size:.9rem;min-height:20px}</style></head><body>
+<header><div><div class="brand">ANATOMIA <span>CARDIO AI</span></div><div class="sub">تحلیل متمرکز داده‌های ECG با مدل درخت تصمیم</div></div><div class="badge">FOCUSED MODEL · 4 FEATURES</div></header>
+<section aria-label="نمای شماتیک الکتروکاردیوگرام" class="ecg-hero">
+<div class="ecg-head">
+<div>
+<div class="ecg-kicker">CARDIAC SIGNAL · EDUCATIONAL VIEW</div>
+<div class="ecg-title">نمای شماتیک فعالیت الکتریکی قلب</div>
+<div class="ecg-caption">شکل موج به‌صورت شماتیک با QT، وارونگی T و دامنه P ورودی به‌روزرسانی می‌شود.</div>
+</div>
+<div class="ecg-badge"><span class="pulse-dot"></span> نمایش تعاملی · نه ECG ثبت‌شده</div>
+</div>
+<div class="ecg-screen">
+<div class="ecg-grid"></div>
+<svg aria-label="نمای شماتیک موج ECG که با ورودی‌ها تغییر می‌کند" class="ecg-svg" preserveaspectratio="none" role="img" viewbox="0 0 1200 190">
+<defs>
+<filter id="glow"><fegaussianblur result="blur" stddeviation="2.2"></fegaussianblur><femerge><femergenode in="blur"></femergenode><femergenode in="SourceGraphic"></femergenode></femerge></filter>
+<lineargradient id="traceGrad" x1="0" x2="1"><stop offset="0" stop-color="#36a99f"></stop><stop offset=".45" stop-color="#a0ffe8"></stop><stop offset="1" stop-color="#48c6bd"></stop></lineargradient>
+</defs>
+<path class="ecg-trace-shadow" d="" id="ecgShadow"></path>
+<path class="ecg-trace" d="" id="ecgPath"></path>
+<g class="ecg-labels" id="ecgLabels"></g>
+<line class="ecg-scan" id="ecgScan" x1="0" x2="0" y1="0" y2="190"></line>
+</svg>
+<div class="ecg-axis"><span>موج P: دپلاریزاسیون دهلیزی</span><span>کمپلکس QRS: دپلاریزاسیون بطنی</span><span>موج T: رپلاریزاسیون بطنی</span></div>
+</div>
+<div class="ecg-foot"><span id="ecgState">در انتظار ورود داده</span><span>LF/HF شاخص تغییرپذیری خودکار است و مستقیماً شکل موج ECG را تعیین نمی‌کند.</span></div>
+</section>
+<main><section class="card">
+<h1>اطلاعات بیمار</h1><div class="v8-validation-note">نسخه V8: ارزیابی با اعتبارسنجی متقاطع طبقه‌بندی‌شده ۵ بخشی؛ آستانه تصمیم ۰٫۴۵؛ مدل صرفاً آموزشی.</div>
+<p class="intro">مدل بازآموزی‌شده فقط از چهار ویژگی با بیشترین اهمیت پیش‌بینی در دیتاست استفاده می‌کند. کف و سقف کنار هر متغیر، دامنه مشاهده‌شده در فایل آموزشی است.</p>
+<div class="fields" id="fields"></div>
+<div class="actions"><button class="primary" id="analyze" type="button">تحلیل بیمار</button><button id="sample" type="button">بارگذاری کیس نمونه</button><button id="clear" type="button">پاک‌کردن اطلاعات</button></div>
+<div class="alert" id="alert"></div>
+<div class="result" id="result"><div class="resulttop"><div><div class="muted">طبقه‌بندی مدل</div><div class="classification" id="class"></div></div><div><div class="muted">سهم برچسب آریتمی در برگ نهایی درخت</div><div class="prob" id="prob">—</div></div></div><div class="track"><i id="bar"></i></div><div class="note" id="resultnote"></div></div>
+</section></main>
+<footer><div><b>محدودیت علمی:</b> خروجی فقط طبقه‌بندی برچسب آریتمی همین دیتاست است؛ نه احتمال حمله قلبی و نه احتمال بالینی اعتبارسنجی‌شده. درصد نشان‌داده‌شده سهم کلاس آریتمی در برگ درخت است. مقادیر باید با همان مقیاس دیتاست وارد شوند. این ابزار برای تشخیص یا تصمیم درمانی نیست.</div></footer>
+<script>
+const MODEL={"features": ["qt_interval", "t_wave_inversion", "lf_hf_ratio", "p_wave_amplitude"], "tree": {"l": 0, "f": 1, "t": 0.44529539346694946, "a": {"l": 0, "f": 0, "t": 424.13063049316406, "a": {"l": 0, "f": 2, "t": 1.9487304091453552, "a": {"l": 0, "f": 3, "t": 0.1323886588215828, "a": {"l": 0, "f": 0, "t": 416.9772644042969, "a": {"l": 0, "f": 0, "t": 407.9474792480469, "a": {"l": 1, "p": 1, "c": [0.0, 1.0], "n": 15}, "b": {"l": 1, "p": 1, "c": [0.16084126189283923, 0.8391587381071606], "n": 18}}, "b": {"l": 1, "p": 1, "c": [0.4560945132341248, 0.5439054867658751], "n": 18}}, "b": {"l": 0, "f": 3, "t": 0.2081306055188179, "a": {"l": 0, "f": 0, "t": 404.9697570800781, "a": {"l": 1, "p": 1, "c": [0.4339660879551443, 0.5660339120448556], "n": 15}, "b": {"l": 0, "f": 1, "t": 0.2822239398956299, "a": {"l": 1, "p": 0, "c": [0.5015615240474705, 0.4984384759525296], "n": 15}, "b": {"l": 0, "f": 3, "t": 0.14179927855730057, "a": {"l": 1, "p": 0, "c": [0.6525802519301097, 0.3474197480698902], "n": 19}, "b": {"l": 1, "p": 0, "c": [0.9215056231351848, 0.0784943768648155], "n": 148}}}}, "b": {"l": 1, "p": 1, "c": [0.2678899082568807, 0.732110091743119], "n": 17}}}, "b": {"l": 0, "f": 2, "t": 2.115234375, "a": {"l": 0, "f": 1, "t": 0.3432258814573288, "a": {"l": 0, "f": 0, "t": 414.3039245605469, "a": {"l": 1, "p": 1, "c": [0.2511729746637473, 0.7488270253362527], "n": 15}, "b": {"l": 1, "p": 1, "c": [0.12568477069964, 0.87431522930036], "n": 17}}, "b": {"l": 0, "f": 0, "t": 413.8194885253906, "a": {"l": 1, "p": 1, "c": [0.30902443717529343, 0.6909755628247063], "n": 20}, "b": {"l": 1, "p": 0, "c": [0.6196550158874262, 0.38034498411257356], "n": 24}}}, "b": {"l": 0, "f": 0, "t": 418.82972717285156, "a": {"l": 0, "f": 2, "t": 2.400433301925659, "a": {"l": 0, "f": 3, "t": 0.1679302603006363, "a": {"l": 1, "p": 1, "c": [0.0, 1.0], "n": 21}, "b": {"l": 0, "f": 0, "t": 413.03424072265625, "a": {"l": 1, "p": 1, "c": [0.08046092184368733, 0.9195390781563126], "n": 26}, "b": {"l": 1, "p": 1, "c": [0.2678899082568807, 0.732110091743119], "n": 17}}}, "b": {"l": 0, "f": 3, "t": 0.17818623781204224, "a": {"l": 1, "p": 1, "c": [0.04572632538010364, 0.9542736746198963], "n": 15}, "b": {"l": 1, "p": 1, "c": [0.0, 1.0], "n": 24}}}, "b": {"l": 0, "f": 0, "t": 420.61627197265625, "a": {"l": 1, "p": 1, "c": [0.3698756333486873, 0.6301243666513127], "n": 15}, "b": {"l": 1, "p": 1, "c": [0.1748122346794383, 0.8251877653205615], "n": 25}}}}}, "b": {"l": 0, "f": 1, "t": 0.40185460448265076, "a": {"l": 0, "f": 3, "t": 0.18014785647392273, "a": {"l": 0, "f": 1, "t": 0.305039718747139, "a": {"l": 0, "f": 2, "t": 1.9898331761360168, "a": {"l": 1, "p": 1, "c": [0.0, 1.0], "n": 17}, "b": {"l": 1, "p": 1, "c": [0.09355158152268887, 0.9064484184773108], "n": 15}}, "b": {"l": 0, "f": 0, "t": 431.4430694580078, "a": {"l": 0, "f": 2, "t": 1.9089632034301758, "a": {"l": 1, "p": 0, "c": [0.5400134498991258, 0.45998655010087414], "n": 22}, "b": {"l": 1, "p": 1, "c": [0.12568477069963999, 0.8743152293003598], "n": 17}}, "b": {"l": 0, "f": 2, "t": 1.6434164643287659, "a": {"l": 1, "p": 1, "c": [0.0, 1.0], "n": 22}, "b": {"l": 0, "f": 1, "t": 0.3683229088783264, "a": {"l": 1, "p": 1, "c": [0.27396792903445916, 0.7260320709655405], "n": 25}, "b": {"l": 1, "p": 1, "c": [0.12568477069964, 0.87431522930036], "n": 17}}}}}, "b": {"l": 0, "f": 1, "t": 0.31659136712551117, "a": {"l": 0, "f": 0, "t": 446.94520568847656, "a": {"l": 1, "p": 1, "c": [0.0, 1.0], "n": 60}, "b": {"l": 1, "p": 1, "c": [0.04572632538010364, 0.9542736746198963], "n": 15}}, "b": {"l": 0, "f": 1, "t": 0.3751903921365738, "a": {"l": 0, "f": 3, "t": 0.21099795401096344, "a": {"l": 0, "f": 3, "t": 0.19171196967363358, "a": {"l": 1, "p": 1, "c": [0.04572632538010364, 0.9542736746198963], "n": 15}, "b": {"l": 1, "p": 1, "c": [0.2050980792807519, 0.7949019207192478], "n": 18}}, "b": {"l": 1, "p": 1, "c": [0.02424370509027231, 0.9757562949097277], "n": 28}}, "b": {"l": 1, "p": 1, "c": [0.0, 1.0], "n": 34}}}}, "b": {"l": 0, "f": 0, "t": 437.03306579589844, "a": {"l": 0, "f": 2, "t": 1.6522508263587952, "a": {"l": 1, "p": 1, "c": [0.08745371378784578, 0.9125462862121542], "n": 16}, "b": {"l": 0, "f": 3, "t": 0.16042906790971756, "a": {"l": 1, "p": 0, "c": [0.6454983922829582, 0.3545016077170417], "n": 26}, "b": {"l": 0, "f": 0, "t": 428.60211181640625, "a": {"l": 1, "p": 0, "c": [0.5131884731582618, 0.4868115268417383], "n": 18}, "b": {"l": 1, "p": 1, "c": [0.1733068588941166, 0.8266931411058832], "n": 21}}}}, "b": {"l": 0, "f": 2, "t": 1.9831319451332092, "a": {"l": 1, "p": 1, "c": [0.0, 1.0], "n": 35}, "b": {"l": 1, "p": 1, "c": [0.2511729746637472, 0.7488270253362526], "n": 27}}}}}, "b": {"l": 0, "f": 0, "t": 409.72503662109375, "a": {"l": 0, "f": 2, "t": 2.1125705242156982, "a": {"l": 0, "f": 3, "t": 0.11790313199162483, "a": {"l": 0, "f": 1, "t": 0.542056530714035, "a": {"l": 1, "p": 1, "c": [0.22967465141222734, 0.7703253485877725], "n": 26}, "b": {"l": 0, "f": 2, "t": 1.614297866821289, "a": {"l": 0, "f": 3, "t": 0.11479756981134415, "a": {"l": 0, "f": 2, "t": 1.425566554069519, "a": {"l": 1, "p": 0, "c": [1.0, 0.0], "n": 43}, "b": {"l": 1, "p": 0, "c": [0.9235192639447959, 0.07648073605520413], "n": 38}}, "b": {"l": 1, "p": 0, "c": [0.8134496999922077, 0.18655030000779238], "n": 15}}, "b": {"l": 0, "f": 1, "t": 0.6363072693347931, "a": {"l": 1, "p": 1, "c": [0.35857819058676427, 0.6414218094132353], "n": 22}, "b": {"l": 1, "p": 0, "c": [0.7200109157537719, 0.27998908424622815], "n": 29}}}}, "b": {"l": 0, "f": 2, "t": 1.8742228746414185, "a": {"l": 0, "f": 0, "t": 397.8787841796875, "a": {"l": 0, "f": 1, "t": 0.5876196622848511, "a": {"l": 0, "f": 3, "t": 0.14248087257146835, "a": {"l": 1, "p": 0, "c": [0.8895042924397675, 0.11049570756023261], "n": 26}, "b": {"l": 1, "p": 0, "c": [1.0, 0.0], "n": 45}}, "b": {"l": 1, "p": 0, "c": [1.0, 0.0], "n": 175}}, "b": {"l": 0, "f": 0, "t": 398.8675994873047, "a": {"l": 1, "p": 0, "c": [0.6680532445923463, 0.3319467554076539], "n": 20}, "b": {"l": 0, "f": 2, "t": 1.733855962753296, "a": {"l": 1, "p": 0, "c": [0.9889980606439398, 0.011001939356060295], "n": 135}, "b": {"l": 1, "p": 0, "c": [0.90219189835148, 0.09780810164851998], "n": 59}}}}, "b": {"l": 0, "f": 3, "t": 0.12906479090452194, "a": {"l": 1, "p": 1, "c": [0.36987563334868734, 0.6301243666513128], "n": 15}, "b": {"l": 0, "f": 1, "t": 0.5596217215061188, "a": {"l": 1, "p": 0, "c": [0.6822067647214997, 0.31779323527850045], "n": 21}, "b": {"l": 0, "f": 0, "t": 405.66246032714844, "a": {"l": 1, "p": 0, "c": [1.0, 0.0], "n": 44}, "b": {"l": 1, "p": 0, "c": [0.8134496999922077, 0.18655030000779238], "n": 15}}}}}}, "b": {"l": 0, "f": 1, "t": 0.569635808467865, "a": {"l": 1, "p": 1, "c": [0.10056355666875388, 0.8994364433312461], "n": 21}, "b": {"l": 0, "f": 0, "t": 405.1854248046875, "a": {"l": 1, "p": 1, "c": [0.4015000000000001, 0.5984999999999999], "n": 16}, "b": {"l": 1, "p": 0, "c": [0.6680532445923462, 0.33194675540765384], "n": 16}}}}, "b": {"l": 0, "f": 3, "t": 0.1654990315437317, "a": {"l": 0, "f": 0, "t": 435.37867736816406, "a": {"l": 0, "f": 1, "t": 0.6756763756275177, "a": {"l": 0, "f": 3, "t": 0.13112201541662216, "a": {"l": 0, "f": 2, "t": 1.789298176765442, "a": {"l": 0, "f": 2, "t": 1.2377404570579529, "a": {"l": 1, "p": 0, "c": [0.6525802519301098, 0.34741974806989023], "n": 19}, "b": {"l": 1, "p": 1, "c": [0.26485072504975826, 0.7351492749502402], "n": 166}}, "b": {"l": 0, "f": 2, "t": 2.202431321144104, "a": {"l": 1, "p": 0, "c": [0.674100964265458, 0.32589903573454404], "n": 98}, "b": {"l": 1, "p": 1, "c": [0.1517456418009165, 0.8482543581990832], "n": 19}}}, "b": {"l": 0, "f": 0, "t": 429.4634552001953, "a": {"l": 0, "f": 2, "t": 2.0569909811019897, "a": {"l": 1, "p": 0, "c": [0.7523850085178859, 0.247614991482112], "n": 282}, "b": {"l": 1, "p": 1, "c": [0.41199266423596775, 0.5880073357640342], "n": 92}}, "b": {"l": 0, "f": 2, "t": 1.7082346081733704, "a": {"l": 1, "p": 0, "c": [0.5729575454869781, 0.4270424545130215], "n": 36}, "b": {"l": 1, "p": 1, "c": [0.3160694786561369, 0.6839305213438646], "n": 76}}}}, "b": {"l": 0, "f": 2, "t": 1.5933849215507507, "a": {"l": 1, "p": 0, "c": [0.5960993386421921, 0.40390066135780806], "n": 16}, "b": {"l": 0, "f": 3, "t": 0.12093346565961838, "a": {"l": 1, "p": 1, "c": [0.2511729746637473, 0.7488270253362527], "n": 15}, "b": {"l": 0, "f": 3, "t": 0.15631695836782455, "a": {"l": 1, "p": 1, "c": [0.015361365114588502, 0.9846386348854115], "n": 44}, "b": {"l": 1, "p": 1, "c": [0.14362368091575745, 0.8563763190842424], "n": 15}}}}}, "b": {"l": 0, "f": 3, "t": 0.1585131585597992, "a": {"l": 0, "f": 0, "t": 443.3082733154297, "a": {"l": 0, "f": 3, "t": 0.13788440823554993, "a": {"l": 0, "f": 0, "t": 436.89439392089844, "a": {"l": 1, "p": 1, "c": [0.03410345706277074, 0.9658965429372293], "n": 20}, "b": {"l": 1, "p": 1, "c": [0.1353446822855216, 0.8646553177144783], "n": 37}}, "b": {"l": 0, "f": 0, "t": 437.3619842529297, "a": {"l": 1, "p": 1, "c": [0.3764650726676043, 0.6235349273323955], "n": 19}, "b": {"l": 1, "p": 1, "c": [0.2248630484624673, 0.7751369515375326], "n": 53}}}, "b": {"l": 0, "f": 2, "t": 1.745689034461975, "a": {"l": 0, "f": 3, "t": 0.1306993067264557, "a": {"l": 1, "p": 1, "c": [0.04572632538010364, 0.9542736746198963], "n": 15}, "b": {"l": 1, "p": 1, "c": [0.0, 1.0], "n": 28}}, "b": {"l": 0, "f": 0, "t": 448.4703369140625, "a": {"l": 1, "p": 1, "c": [0.19610476830087306, 0.8038952316991268], "n": 15}, "b": {"l": 1, "p": 1, "c": [0.09355158152268889, 0.9064484184773111], "n": 15}}}}, "b": {"l": 0, "f": 1, "t": 0.6078097820281982, "a": {"l": 1, "p": 1, "c": [0.09693092313727852, 0.9030690768627214], "n": 29}, "b": {"l": 0, "f": 3, "t": 0.16210012882947922, "a": {"l": 1, "p": 0, "c": [0.728509866182808, 0.2714901338171921], "n": 15}, "b": {"l": 1, "p": 0, "c": [0.5015615240474705, 0.49843847595252966], "n": 15}}}}}, "b": {"l": 0, "f": 2, "t": 1.8761021494865417, "a": {"l": 0, "f": 0, "t": 443.9463806152344, "a": {"l": 0, "f": 1, "t": 0.5397532284259796, "a": {"l": 0, "f": 0, "t": 431.3322296142578, "a": {"l": 0, "f": 0, "t": 426.5599670410156, "a": {"l": 1, "p": 0, "c": [0.9452781238213884, 0.054721876178611954], "n": 107}, "b": {"l": 1, "p": 0, "c": [0.6525802519301097, 0.3474197480698902], "n": 19}}, "b": {"l": 1, "p": 1, "c": [0.21156632854696347, 0.7884336714530363], "n": 21}}, "b": {"l": 0, "f": 3, "t": 0.1736106351017952, "a": {"l": 0, "f": 2, "t": 1.6533748507499695, "a": {"l": 1, "p": 0, "c": [0.9391335299501677, 0.06086647004983218], "n": 24}, "b": {"l": 1, "p": 0, "c": [0.5015615240474705, 0.49843847595252966], "n": 15}}, "b": {"l": 0, "f": 1, "t": 0.654487133026123, "a": {"l": 1, "p": 0, "c": [0.9179031114972215, 0.08209688850277794], "n": 159}, "b": {"l": 1, "p": 0, "c": [0.9878304188694591, 0.012169581130540905], "n": 122}}}}, "b": {"l": 0, "f": 1, "t": 0.6537833511829376, "a": {"l": 1, "p": 1, "c": [0.0, 1.0], "n": 35}, "b": {"l": 0, "f": 3, "t": 0.190670408308506, "a": {"l": 1, "p": 0, "c": [0.728509866182808, 0.2714901338171921], "n": 15}, "b": {"l": 1, "p": 0, "c": [1.0, 0.0], "n": 20}}}}, "b": {"l": 0, "f": 2, "t": 2.2251713275909424, "a": {"l": 0, "f": 0, "t": 443.34388732910156, "a": {"l": 0, "f": 1, "t": 0.5436464548110962, "a": {"l": 0, "f": 0, "t": 431.05686950683594, "a": {"l": 1, "p": 0, "c": [0.6378077839555213, 0.3621922160444804], "n": 87}, "b": {"l": 1, "p": 1, "c": [0.18274920345926257, 0.8172507965407374], "n": 40}}, "b": {"l": 0, "f": 3, "t": 0.19736811518669128, "a": {"l": 1, "p": 0, "c": [0.5960993386421932, 0.40390066135780955], "n": 128}, "b": {"l": 1, "p": 0, "c": [0.9227263337292779, 0.0772736662707226], "n": 94}}}, "b": {"l": 0, "f": 1, "t": 0.7153896987438202, "a": {"l": 0, "f": 1, "t": 0.6338695585727692, "a": {"l": 1, "p": 1, "c": [0.016098636728147542, 0.9839013632718524], "n": 42}, "b": {"l": 1, "p": 1, "c": [0.19610476830087306, 0.8038952316991268], "n": 15}}, "b": {"l": 1, "p": 0, "c": [0.837216681776972, 0.16278331822302808], "n": 26}}}, "b": {"l": 0, "f": 3, "t": 0.21182718873023987, "a": {"l": 0, "f": 3, "t": 0.17080608755350113, "a": {"l": 1, "p": 1, "c": [0.4339660879551443, 0.5660339120448556], "n": 15}, "b": {"l": 0, "f": 1, "t": 0.5444594025611877, "a": {"l": 1, "p": 1, "c": [0.28347556483300596, 0.7165244351669945], "n": 62}, "b": {"l": 1, "p": 1, "c": [0.12490472709172638, 0.8750952729082738], "n": 57}}}, "b": {"l": 0, "f": 2, "t": 2.286887049674988, "a": {"l": 1, "p": 0, "c": [0.8507946400747898, 0.14920535992521033], "n": 19}, "b": {"l": 1, "p": 0, "c": [0.5176887742767347, 0.4823112257232651], "n": 26}}}}}}}}}, SAMPLE={"qt_interval": 454.405256356749, "t_wave_inversion": 0.421388320149965, "lf_hf_ratio": 1.23374297619869, "p_wave_amplitude": 0.147652045773941}, RANGES={"qt_interval": [350.0, 479.999999991117], "t_wave_inversion": [0.0, 0.999999999937269], "lf_hf_ratio": [0.5, 2.99999999983487], "p_wave_amplitude": [0.05, 0.299999999981237]}, LABELS={"qt_interval": "فاصله QT", "t_wave_inversion": "وارونگی موج T", "lf_hf_ratio": "نسبت LF/HF", "p_wave_amplitude": "دامنه موج P"}, NAMES={"qt_interval": "QT interval", "t_wave_inversion": "T-wave inversion", "lf_hf_ratio": "LF/HF ratio", "p_wave_amplitude": "P-wave amplitude"};
+
+const F=MODEL.features, fmt=x=>Number(x).toFixed(3);
+function gaussian(x,mu,sigma){return Math.exp(-0.5*Math.pow((x-mu)/sigma,2));}
+function makeECG(){
+ const get=k=>{const el=document.getElementById('v_'+k);return el&&el.value!==''?Number(el.value):null;};
+ const qt=get('qt_interval'), inv=get('t_wave_inversion'), pAmp=get('p_wave_amplitude'), lf=get('lf_hf_ratio');
+ const qtR=RANGES.qt_interval, pR=RANGES.p_wave_amplitude;
+ const qtNorm=qt===null?.5:Math.max(0,Math.min(1,(qt-qtR[0])/(qtR[1]-qtR[0]||1)));
+ const pNorm=pAmp===null?.5:Math.max(0,Math.min(1,(pAmp-pR[0])/(pR[1]-pR[0]||1)));
+ const inverted=inv!==null && inv>=0.5;
+ const baseline=100, pts=[], labels=[];
+ // Two illustrative cardiac cycles. QT expands the ST-T segment; T inversion flips T polarity;
+ // P amplitude is scaled using the dataset range. These are visual mappings, not ECG reconstruction.
+ for(let beat=0;beat<2;beat++){
+   const x0=80+beat*570;
+   const qrs=x0+155;
+   const tCenter=qrs+125+qtNorm*75;
+   for(let x=x0-55;x<x0+490;x+=2){
+     const rel=x-x0;
+     let y=baseline;
+     y-= (7+18*pNorm)*gaussian(rel,62,15);             // P wave
+     y+= 8*gaussian(rel,133,5);                        // Q
+     y-= 66*gaussian(rel,151,4.2);                     // R
+     y+= 23*gaussian(rel,166,5.5);                     // S
+     const tAmp=(inverted?-1:1)*(12+8*qtNorm);
+     y-= tAmp*gaussian(x,tCenter,27+qtNorm*9);         // T wave (polarity)
+     pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+   }
+   labels.push(`<text x="${x0+62}" y="${baseline-25-18*pNorm}" text-anchor="middle">P</text>`);
+   labels.push(`<text x="${qrs}" y="22" text-anchor="middle">QRS</text>`);
+   labels.push(`<text x="${tCenter}" y="${inverted?145:55}" text-anchor="middle">T${inverted?' (−)':''}</text>`);
+ }
+ const d='M'+pts.join(' L');
+ document.getElementById('ecgPath').setAttribute('d',d);
+ document.getElementById('ecgShadow').setAttribute('d',d);
+ document.getElementById('ecgLabels').innerHTML=labels.join('');
+ let state=[];
+ if(qt!==null)state.push(`QT: ${qt.toFixed(1)}`);
+ if(inv!==null)state.push(`T: ${inverted?'وارونه':'غیروارونه'}`);
+ if(pAmp!==null)state.push(`P: ${pAmp.toFixed(3)}`);
+ document.getElementById('ecgState').textContent=state.length?'نمای شماتیک بر اساس ورودی‌ها · '+state.join(' | '):'در انتظار ورود داده';
+}
+
+document.getElementById('fields').innerHTML=F.map(k=>`<div class="field"><label>${LABELS[k]} <span style="color:#6f8ba6">(${NAMES[k]})</span></label><div class="range"><span>کف: <b>${fmt(RANGES[k][0])}</b></span><span>سقف: <b>${fmt(RANGES[k][1])}</b></span></div><input type="number" step="any" id="v_${k}" placeholder="${fmt(RANGES[k][0])} تا ${fmt(RANGES[k][1])}"></div>`).join('');
+function alertMsg(s){const a=document.getElementById('alert');a.textContent=s;a.classList.toggle('show',!!s)}
+function analyze(){
+ const x={},missing=[];
+ F.forEach(k=>{const el=document.getElementById('v_'+k);if(el.value.trim()===''||!Number.isFinite(Number(el.value)))missing.push(LABELS[k]);else{x[k]=Number(el.value);el.classList.toggle('bad',x[k]<RANGES[k][0]||x[k]>RANGES[k][1]);}});
+ if(missing.length){alertMsg('این موارد را وارد کن: '+missing.join('، '));return}
+ const outside=F.filter(k=>x[k]<RANGES[k][0]||x[k]>RANGES[k][1]);
+ let n=MODEL.tree,guard=0;
+ while(n.l!==1){n=x[F[n.f]]<=n.t?n.a:n.b;if(++guard>30){alertMsg('خطا در اجرای مدل.');return}}
+ const total=n.c[0]+n.c[1],p=total?n.c[1]/total:0;
+ const c=document.getElementById('class');c.textContent=n.p===1?'برچسب مدل: آریتمی':'برچسب مدل: بدون آریتمی';c.style.color=n.p===1?'var(--red)':'var(--teal)';
+ document.getElementById('prob').textContent=(p*100).toFixed(1)+'٪';document.getElementById('bar').style.width=(p*100)+'%';
+ document.getElementById('resultnote').textContent=`نتیجه از برگ درخت با ${n.n} نمونه آموزشی حاصل شده است. این درصد، احتمال بالینی نیست.`;
+ document.getElementById('result').classList.add('show');
+ alertMsg(outside.length?'هشدار: مقدار خارج از دامنه دیتاست برای '+outside.map(k=>LABELS[k]).join('، ')+' وارد شده است؛ نتیجه با احتیاط تفسیر شود.':'');
+}
+function sample(){F.forEach(k=>document.getElementById('v_'+k).value=Number(SAMPLE[k]).toFixed(6));makeECG();analyze()}
+function clearAll(){F.forEach(k=>{const e=document.getElementById('v_'+k);e.value='';e.classList.remove('bad')});document.getElementById('result').classList.remove('show');alertMsg('');makeECG()}
+document.getElementById('analyze').addEventListener('click',()=>{makeECG();analyze()});
+F.forEach(k=>document.getElementById('v_'+k).addEventListener('input',makeECG));
+makeECG();
+document.getElementById('sample').addEventListener('click',sample);
+document.getElementById('clear').addEventListener('click',clearAll);
+</script>
+</body></html>

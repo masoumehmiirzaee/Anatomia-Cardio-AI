@@ -30,8 +30,11 @@ The application uses four input features:
 
 ## Live Demo
 
-**Coming soon — website deployment in progress.**
+## Live Demo
 
+🚀 **[Open Anatomia Cardio AI – Launch Application](https://masoumehmiirzaee.github.io/Anatomia-Cardio-AI/)**
+
+Click the link above to access the interactive application.
 ## Technologies
 
 HTML · CSS · JavaScript · Machine Learning · Decision Trees
